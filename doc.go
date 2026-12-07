@@ -20,5 +20,5 @@
 // middleware ([Middleware]) and [Recover] for goroutines that may panic.
 //
 // The wire format and behaviour follow the contract every Fixroom SDK
-// shares (proto/sdk.md in the Fixroom repository).
+// shares (PROTOCOL.md in the repository).
 package fixroom

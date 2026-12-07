@@ -5,7 +5,7 @@ would with PostHog or Sentry. No OpenTelemetry, and nothing outside the
 standard library. Go 1.21 or later.
 
 ```go
-import "fixroom.example.com/sdk/fixroom"
+import fixroom "github.com/multiroomai/fixroom-sdk-go"
 
 func main() {
 	client := fixroom.Init(fixroom.Options{
@@ -248,9 +248,21 @@ project's Logs Monitoring tab if it leaks; the old key stops at once.
 
 ## Install
 
-Not on a public module proxy. Every Fixroom host serves the Go SDK it was
-built with as a module at `<FIXROOM_PUBLIC_URL>/sdk/fixroom` (the
-project's Logs Monitoring tab → Setup guide shows the address filled in):
+From GitHub, through the public module proxy:
+
+```sh
+go get github.com/multiroomai/fixroom-sdk-go@latest
+```
+
+```go
+import fixroom "github.com/multiroomai/fixroom-sdk-go"
+```
+
+The package is named `fixroom`, so the alias is only there for readers.
+
+Or from your own Fixroom host, which serves the Go SDK it was built with as
+a module at `<FIXROOM_PUBLIC_URL>/sdk/fixroom` (the project's Logs
+Monitoring tab → Setup guide shows the address filled in):
 
 ```sh
 GOPRIVATE=fixroom.example.com go get fixroom.example.com/sdk/fixroom@v0.1.1
@@ -269,13 +281,13 @@ machine, or `GOPRIVATE` as an environment variable in the pipeline.
 
 ### Releasing a version
 
-The module's code is this folder. The host serves it under its own import
-path by rewriting only the `module` line of `go.mod`, which is why the
-package is one directory and nothing in it imports the module's own path
-(the examples are in `package fixroom` for that reason). Bump `Version` in
-`version.go` whenever the SDK changes: the host versions the module from
-that line, and a version's module must never change once apps have its
-hash in their `go.sum`.
+Bump `Version` in `version.go`, then push a `v<version>` tag: the release
+workflow checks that the two agree and runs the tests, and the module proxy
+serves the tag. A host serves the same code under its own import path by
+rewriting only the `module` line of `go.mod`, which is why the package is
+one directory and nothing in it imports the module's own path (the examples
+are in `package fixroom` for that reason). A version never changes once
+released.
 
 ```sh
 go vet ./... && go test -race ./...
@@ -283,8 +295,7 @@ go vet ./... && go test -race ./...
 
 ## Wire format
 
-The SDK posts what every Fixroom SDK posts (`proto/sdk.md` in the Fixroom
-repository): `{"sdk": {"name": "fixroom-go", "version": "0.1.1"},
+The SDK posts what every Fixroom SDK posts ([PROTOCOL.md](PROTOCOL.md)): `{"sdk": {"name": "fixroom-go", "version": "0.1.1"},
 "resource": {…}, "logs": [{"timestamp": <ms>, "level": "error", "message":
 "…", "attributes": {…}, "exception": {"type": "…", "message": "…",
 "stacktrace": "…"}}]}` with `Authorization: Bearer fxk_…`.

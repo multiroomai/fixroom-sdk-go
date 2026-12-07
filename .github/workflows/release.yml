@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag v<version> (the version in the manifest) to release it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Actions are pinned to full commit SHAs, with the release they came from as a
+# comment; Dependabot proposes updates. Checkouts keep no credentials.
+
+jobs:
+  verify:
+    name: Verify and announce the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: stable
+          cache: false
+      - name: The tag names the manifest's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(awk -F'"' '/^const Version = /{print $2}' version.go)"
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match version $version"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: go vet ./... && go test -race ./...
+      # The module proxy fetches the tag on first request; ask for it now so
+      # pkg.go.dev and `go get @latest` see the release at once.
+      - run: curl -fsS "https://proxy.golang.org/github.com/multiroomai/fixroom-sdk-go/@v/$TAG.info"
+        env:
+          TAG: ${{ github.ref_name }}
