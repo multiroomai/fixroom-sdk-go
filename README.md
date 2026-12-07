@@ -253,7 +253,7 @@ built with as a module at `<FIXROOM_PUBLIC_URL>/sdk/fixroom` (the
 project's Logs Monitoring tab → Setup guide shows the address filled in):
 
 ```sh
-GOPRIVATE=fixroom.example.com go get fixroom.example.com/sdk/fixroom@v0.1.0
+GOPRIVATE=fixroom.example.com go get fixroom.example.com/sdk/fixroom@v0.1.1
 ```
 
 ```go
@@ -284,7 +284,7 @@ go vet ./... && go test -race ./...
 ## Wire format
 
 The SDK posts what every Fixroom SDK posts (`proto/sdk.md` in the Fixroom
-repository): `{"sdk": {"name": "fixroom-go", "version": "0.1.0"},
+repository): `{"sdk": {"name": "fixroom-go", "version": "0.1.1"},
 "resource": {…}, "logs": [{"timestamp": <ms>, "level": "error", "message":
 "…", "attributes": {…}, "exception": {"type": "…", "message": "…",
 "stacktrace": "…"}}]}` with `Authorization: Bearer fxk_…`.
